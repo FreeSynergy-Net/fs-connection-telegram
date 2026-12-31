@@ -172,7 +172,7 @@ fn an_unknown_ability_is_refused_and_never_reaches_the_door() {
         .call(&door, &request("message.delete", "{}"))
         .expect_err("refused");
     assert_eq!(refused.code(), RefusalCode::Unsupported);
-    assert!(door.seen().is_empty());
+    assert_eq!(door.seen().len(), 0);
 }
 
 #[test]
@@ -259,5 +259,5 @@ fn a_long_text_splits_at_a_line_break_or_space_and_loses_nothing() {
             .iter()
             .all(|p| p.chars().count() <= 10 && !p.is_empty())
     );
-    assert!(split_text("", 10).is_empty());
+    assert_eq!(split_text("", 10).len(), 0);
 }
