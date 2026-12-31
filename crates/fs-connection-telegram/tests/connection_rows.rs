@@ -72,6 +72,10 @@ fn request(word: &str, body: &str) -> Request {
     .expect("request")
 }
 
+fn limit(n: usize) -> std::num::NonZeroUsize {
+    std::num::NonZeroUsize::new(n).expect("a non-zero limit")
+}
+
 const OK: &str = r#"{"ok":true,"result":[]}"#;
 
 #[test]
@@ -157,7 +161,10 @@ fn a_fetch_waits_at_most_the_limit_of_the_account_and_polls_long_only() {
     let seen = door.seen();
     let first: serde_json::Value = serde_json::from_str(&seen[0].1).expect("json");
     assert_eq!(first["timeout"], 30, "clamped to max_fetch_wait");
-    assert_eq!(first["offset"], 41);
+    assert_eq!(
+        first["offset"], 42,
+        "after is the last update handled: ask from the next"
+    );
     assert_eq!(first["limit"], 100);
     assert_eq!(first["allowed_updates"], serde_json::json!(["message"]));
     let second: serde_json::Value = serde_json::from_str(&seen[1].1).expect("json");
@@ -247,19 +254,25 @@ fn a_chat_is_a_number_or_a_public_name_and_nothing_else() {
 
 #[test]
 fn a_long_text_splits_at_a_line_break_or_space_and_loses_nothing() {
-    assert_eq!(split_text("short", 10), vec!["short"]);
-    assert_eq!(split_text("aaaa bbbb cccc", 9), vec!["aaaa bbbb", "cccc"]);
-    assert_eq!(split_text("abcdefghij", 4), vec!["abcd", "efgh", "ij"]);
-    assert_eq!(split_text("ab\ncd", 4), vec!["ab", "cd"]);
+    assert_eq!(split_text("short", limit(10)), vec!["short"]);
+    assert_eq!(
+        split_text("aaaa bbbb cccc", limit(9)),
+        vec!["aaaa bbbb", "cccc"]
+    );
+    assert_eq!(
+        split_text("abcdefghij", limit(4)),
+        vec!["abcd", "efgh", "ij"]
+    );
+    assert_eq!(split_text("ab\ncd", limit(4)), vec!["ab", "cd"]);
     let text = "é".repeat(25);
-    let pieces = split_text(&text, 10);
+    let pieces = split_text(&text, limit(10));
     assert_eq!(pieces.concat(), text);
     assert!(
         pieces
             .iter()
             .all(|p| p.chars().count() <= 10 && !p.is_empty())
     );
-    assert_eq!(split_text("", 10).len(), 0);
+    assert_eq!(split_text("", limit(10)).len(), 0);
 }
 
 #[test]

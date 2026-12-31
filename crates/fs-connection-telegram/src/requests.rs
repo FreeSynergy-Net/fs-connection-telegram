@@ -43,7 +43,7 @@ pub fn send_body(body: &[u8], limits: &AccountLimits) -> Result<Vec<u8>, Refusal
         .into_bytes())
 }
 
-/// The Bot API body of `message.fetch`: the caller's `{"after": <update id, optional>, "wait_seconds": <seconds, optional>}`. Long
+/// The Bot API body of `message.fetch`: the caller's `{"after": <id of the last update handled, optional>, "wait_seconds": <seconds, optional>}`. Long
 /// polling only; the wait is cut down to the limit of the account.
 pub fn fetch_body(body: &[u8], limits: &AccountLimits) -> Result<Vec<u8>, Refusal> {
     let value = fields(body)?;
@@ -59,8 +59,9 @@ pub fn fetch_body(body: &[u8], limits: &AccountLimits) -> Result<Vec<u8>, Refusa
         "limit": limits.max_items_per_fetch(),
         "allowed_updates": ["message"],
     });
+    // Telegram returns the updates with an id of at least `offset`: the update named by `after` is handled already, so ask from the next.
     if let Some(after) = value.get("after").and_then(Value::as_i64) {
-        out["offset"] = Value::from(after);
+        out["offset"] = Value::from(after.saturating_add(1));
     }
     Ok(out.to_string().into_bytes())
 }

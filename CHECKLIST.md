@@ -6,3 +6,4 @@
 - [ ] Wire the real egress door of the connection module; no tag and no release before this is done.
 - [ ] After the message-provider contract is released: the `MessageProvider` adapter in its own head.
 - [ ] Unconfirmed facts to settle before they are relied on: bots per account, a bot creating groups, a captcha at BotFather.
+- [ ] 31.12. The lock pulls the old fs-kernel 0.8 tree through fs-module-message-contract 0.2: it goes with the core-line move of that contract (its card); then drop the ci-patch.
