@@ -6,4 +6,3 @@
 - [ ] Wire the real egress door of the connection module; no tag and no release before this is done.
 - [ ] After the message-provider contract is released: the `MessageProvider` adapter in its own head.
 - [ ] Unconfirmed facts to settle before they are relied on: bots per account, a bot creating groups, a captcha at BotFather.
-- [ ] 31.12. Before the land head and before the door reads the profile: `Profile::shipped` parses `profile/methods.toml` with a TOML parser into a map (unknown keys refused), not line by line; add a row that comments and headers are no entries.

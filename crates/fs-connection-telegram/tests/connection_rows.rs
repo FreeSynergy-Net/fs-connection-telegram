@@ -261,3 +261,24 @@ fn a_long_text_splits_at_a_line_break_or_space_and_loses_nothing() {
     );
     assert_eq!(split_text("", 10).len(), 0);
 }
+
+#[test]
+fn a_profile_is_a_table_of_words_and_comments_and_other_keys_are_no_entries() {
+    let ok = "# a comment with a = in it: \"message.send\" = \"deleteChat\"\n[abilities]\n\"message.send\" = \"sendMessage\" # note = x\n";
+    let profile = Profile::parse(ok).expect("valid");
+    assert_eq!(profile.abilities().len(), 1, "the comment is no entry");
+    assert_eq!(
+        profile.method_of(&Ability::parse(SEND).expect("a")),
+        Some("sendMessage")
+    );
+    for bad in [
+        "[abilities]\n\"message.send\" = 5\n",
+        "[abilities]\n\"Bad Word\" = \"x\"\n",
+        "[abilities]\n\"message.send\" = \"send/Message\"\n",
+        "[abilities]\n\"message.send\" = \"sendMessage\"\n[more]\nx = \"y\"\n",
+        "\"message.send\" = \"sendMessage\"\n",
+        "not toml [",
+    ] {
+        assert_eq!(Profile::parse(bad), None, "{bad}");
+    }
+}

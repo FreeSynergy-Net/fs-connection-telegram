@@ -29,17 +29,31 @@ impl Profile {
     /// Never for the shipped file (a row reads it); a broken file is a bug of the package.
     #[must_use]
     pub fn shipped() -> Self {
-        let methods = PROFILE
-            .lines()
-            .filter_map(|line| line.split_once(" = "))
-            .map(|(word, method)| {
-                (
-                    word.trim_matches('"').to_owned(),
-                    method.trim_matches('"').to_owned(),
-                )
-            })
-            .collect();
-        Self { methods }
+        Self::parse(PROFILE).expect("the shipped profile is valid")
+    }
+
+    /// Reads a profile from TOML text: ONE table `abilities` of word = method (strings), nothing else. Comments and blank lines are no
+    /// entries, an unknown key, a non-string value or a word that is no ability is refused.
+    ///
+    /// Returns `None` when the text is no valid profile.
+    #[must_use]
+    pub fn parse(text: &str) -> Option<Self> {
+        let top: toml::Table = text.parse().ok()?;
+        if top.len() != 1 {
+            return None;
+        }
+        let table = top.get("abilities")?.as_table()?;
+        let mut methods = BTreeMap::new();
+        for (word, method) in table {
+            Ability::parse(word).ok()?;
+            let method = method.as_str()?;
+            let plain = !method.is_empty() && method.bytes().all(|b| b.is_ascii_alphanumeric());
+            if !plain {
+                return None;
+            }
+            methods.insert(word.clone(), method.to_owned());
+        }
+        Some(Self { methods })
     }
 
     /// The method of `ability`, or `None` when the ability is not in the closed map (the door refuses it before any network).

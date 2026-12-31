@@ -15,3 +15,5 @@ fs-core-connections = { version = "0.3", registry = "freesynergy" }
 # The provider values: the limits of an account (the fetch wait is clamped to them).
 fs-module-message-contract = { version = "0.2", registry = "freesynergy" }
 serde_json = "1"
+# The method profile is read as TOML (a table of words), never line by line.
+toml = { version = "0.8", default-features = false, features = ["parse"] }
