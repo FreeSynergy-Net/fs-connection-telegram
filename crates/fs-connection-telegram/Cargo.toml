@@ -8,6 +8,7 @@ edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 readme = "../../README.md"
+publish = ["freesynergy"]
 
 [dependencies]
 # The common connection base: the `Connection` trait and the door a kind sends through.
