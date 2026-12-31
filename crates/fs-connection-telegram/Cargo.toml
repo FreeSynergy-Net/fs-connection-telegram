@@ -1,0 +1,17 @@
+[package]
+name = "fs-connection-telegram"
+description = "Telegram connection of FreeSynergy: a bot behind the common connection base, plain JSON through the one egress door, long polling only"
+authors.workspace = true
+repository.workspace = true
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+readme = "../../README.md"
+
+[dependencies]
+# The common connection base: the `Connection` trait and the door a kind sends through.
+fs-core-connections = { version = "0.3", registry = "freesynergy" }
+# The provider values: the limits of an account (the fetch wait is clamped to them).
+fs-module-message-contract = { version = "0.2", registry = "freesynergy" }
+serde_json = "1"

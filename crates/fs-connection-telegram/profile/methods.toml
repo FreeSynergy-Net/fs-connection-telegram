@@ -1,0 +1,7 @@
+# The closed map of the abilities of this connection to the Bot API methods (POST). Reviewed data: the egress door reads it, the kind
+# never names a method or a path. An ability that is not here is refused before any network. The token is joined to the path by the
+# door from the lease and is not part of this file.
+[abilities]
+"message.send" = "sendMessage"
+"message.fetch" = "getUpdates"
+"account.check" = "getMe"

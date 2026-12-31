@@ -1,0 +1,2 @@
+[patch.freesynergy]
+fs-module-message-contract = { git = "https://github.com/FreeSynergy-Net/fs-module-messages", rev = "da8e12641001f677b17802fb11ee5ea57d5c4211" }
